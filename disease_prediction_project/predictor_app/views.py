@@ -121,7 +121,6 @@ class HeartPredictView(FormView):
         self.request.session['last_result'] = _prepare_session_result(result, record.id)
         return redirect('prediction_result', pk=record.id)
 
-
 # ─────────────────────────────────────────────────────────────────────────────
 #  KIDNEY
 # ─────────────────────────────────────────────────────────────────────────────
