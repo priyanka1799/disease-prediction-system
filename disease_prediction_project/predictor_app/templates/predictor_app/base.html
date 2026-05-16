@@ -1,0 +1,505 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MediPredict AI — Disease Prediction System{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --mp-bg:        #060912;
+      --mp-surface:   #0d1117;
+      --mp-card:      #111827;
+      --mp-border:    #1f2937;
+      --mp-accent:    #6366f1;
+      --mp-accent2:   #8b5cf6;
+      --mp-green:     #22c55e;
+      --mp-yellow:    #f59e0b;
+      --mp-orange:    #f97316;
+      --mp-red:       #ef4444;
+      --mp-text:      #f1f5f9;
+      --mp-muted:     #64748b;
+      --mp-font:      'Syne', sans-serif;
+      --mp-body-font: 'DM Sans', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background: var(--mp-bg);
+      color: var(--mp-text);
+      font-family: var(--mp-body-font);
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4, h5, h6, .display-1, .display-2, .fw-bold {
+      font-family: var(--mp-font);
+    }
+
+    /* ── Navbar ── */
+    .navbar-medipredict {
+      background: rgba(6, 9, 18, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--mp-border);
+      padding: 0.75rem 0;
+    }
+
+    .navbar-brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--mp-accent), var(--mp-accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    .brand-name {
+      font-family: var(--mp-font);
+      font-weight: 800;
+      font-size: 1.3rem;
+      background: linear-gradient(90deg, #a5b4fc, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-link-mp {
+      color: var(--mp-muted) !important;
+      font-weight: 500;
+      font-size: 0.875rem;
+      padding: 0.5rem 1rem !important;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .nav-link-mp:hover, .nav-link-mp.active {
+      color: var(--mp-text) !important;
+      background: rgba(99, 102, 241, 0.1);
+    }
+
+    /* ── Cards ── */
+    .mp-card {
+      background: var(--mp-card);
+      border: 1px solid var(--mp-border);
+      border-radius: 16px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .mp-card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      transform: translateY(-2px);
+    }
+
+    /* ── Disease Cards ── */
+    .disease-card {
+      background: var(--mp-card);
+      border: 1px solid var(--mp-border);
+      border-radius: 20px;
+      padding: 2rem;
+      text-decoration: none;
+      color: var(--mp-text);
+      display: block;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .disease-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--dc-color, #6366f1) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .disease-card:hover::before { opacity: 0.08; }
+
+    .disease-card:hover {
+      border-color: var(--dc-color, #6366f1);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px -10px rgba(0,0,0,0.5);
+    }
+
+    .disease-icon-wrap {
+      width: 60px; height: 60px;
+      background: linear-gradient(135deg, var(--dc-color, #6366f1)22, var(--dc-color, #6366f1)11);
+      border: 1px solid var(--dc-color, #6366f1);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      margin-bottom: 1.25rem;
+    }
+
+    /* ── Severity Badge ── */
+    .severity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 100px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .severity-none     { background: #22c55e22; color: #22c55e; border: 1px solid #22c55e44; }
+    .severity-low      { background: #84cc1622; color: #84cc16; border: 1px solid #84cc1644; }
+    .severity-moderate { background: #f59e0b22; color: #f59e0b; border: 1px solid #f59e0b44; }
+    .severity-high     { background: #f9731622; color: #f97316; border: 1px solid #f9731644; }
+    .severity-critical { background: #ef444422; color: #ef4444; border: 1px solid #ef444444; }
+
+    /* ── Stage Progress ── */
+    .stage-timeline {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .stage-pip {
+      flex: 1; height: 8px;
+      border-radius: 100px;
+      background: var(--mp-border);
+      transition: background 0.3s;
+    }
+
+    /* ── Forms ── */
+    .form-control, .form-select {
+      background: #0d1117 !important;
+      border-color: var(--mp-border) !important;
+      color: var(--mp-text) !important;
+      border-radius: 10px !important;
+      padding: 0.65rem 1rem !important;
+      font-size: 0.9rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--mp-accent) !important;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+    }
+
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--mp-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    /* ── Buttons ── */
+    .btn-mp-primary {
+      background: linear-gradient(135deg, var(--mp-accent), var(--mp-accent2));
+      border: none;
+      color: white;
+      font-family: var(--mp-font);
+      font-weight: 700;
+      padding: 0.75rem 2rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-mp-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(99, 102, 241, 0.45);
+      color: white;
+    }
+
+    .btn-mp-ghost {
+      background: transparent;
+      border: 1px solid var(--mp-border);
+      color: var(--mp-muted);
+      font-family: var(--mp-font);
+      font-weight: 600;
+      padding: 0.6rem 1.5rem;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+
+    .btn-mp-ghost:hover {
+      border-color: var(--mp-accent);
+      color: var(--mp-text);
+    }
+
+    /* ── Stat Cards ── */
+    .stat-card {
+      background: var(--mp-card);
+      border: 1px solid var(--mp-border);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .stat-value {
+      font-family: var(--mp-font);
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--mp-muted);
+      margin-top: 4px;
+    }
+
+    /* ── Result Card ── */
+    .result-header {
+      padding: 2.5rem;
+      border-radius: 20px 20px 0 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-header::after {
+      content: '';
+      position: absolute;
+      bottom: -40px; right: -40px;
+      width: 180px; height: 180px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 50%;
+    }
+
+    /* ── Table ── */
+    .mp-table th {
+      font-family: var(--mp-font);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--mp-muted);
+      border-color: var(--mp-border) !important;
+      padding: 0.9rem 1rem;
+    }
+
+    .mp-table td {
+      border-color: var(--mp-border) !important;
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+
+    .mp-table tbody tr:hover td {
+      background: rgba(99, 102, 241, 0.04);
+    }
+
+    /* ── Glow Orbs ── */
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.05;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Section label ── */
+    .section-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mp-accent);
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── Footer ── */
+    .mp-footer {
+      border-top: 1px solid var(--mp-border);
+      padding: 2rem 0;
+      margin-top: 4rem;
+      color: var(--mp-muted);
+      font-size: 0.85rem;
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-fade-up { animation: fadeInUp 0.5s ease both; }
+    .anim-delay-1 { animation-delay: 0.1s; }
+    .anim-delay-2 { animation-delay: 0.2s; }
+    .anim-delay-3 { animation-delay: 0.3s; }
+    .anim-delay-4 { animation-delay: 0.4s; }
+
+    /* ── Pulse dot ── */
+    .pulse-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--mp-green);
+      display: inline-block;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+      50%       { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+    }
+
+    /* Confidence bar */
+    .confidence-bar {
+      height: 6px;
+      border-radius: 100px;
+      background: var(--mp-border);
+      overflow: hidden;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--mp-accent), var(--mp-accent2));
+      transition: width 1s ease;
+    }
+
+    /* Chart container */
+    .chart-container img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--mp-border);
+    }
+
+    /* Input summary table */
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .input-item {
+      background: rgba(99,102,241,0.06);
+      border: 1px solid var(--mp-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .input-item .key {
+      font-size: 0.72rem;
+      color: var(--mp-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .input-item .val {
+      font-family: var(--mp-font);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--mp-text);
+    }
+  </style>
+
+  <link rel="stylesheet" href="{% static 'css/medipredict.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Background glow orbs -->
+<div class="glow-orb" style="width:600px;height:600px;background:#6366f1;top:-200px;left:-200px;"></div>
+<div class="glow-orb" style="width:400px;height:400px;background:#8b5cf6;bottom:-100px;right:-100px;"></div>
+
+<!-- ── Navbar ── -->
+<nav class="navbar navbar-medipredict sticky-top">
+  <div class="container">
+    <a class="navbar-brand-logo" href="{% url 'home' %}">
+      <div class="brand-icon">🧬</div>
+      <span class="brand-name">MediPredict AI</span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <i class="bi bi-list text-white fs-4"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-auto align-items-center gap-1">
+        <li class="nav-item">
+          <a class="nav-link-mp {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+             href="{% url 'home' %}">
+            <i class="bi bi-house me-1"></i> Dashboard
+          </a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link-mp dropdown-toggle" href="#" data-bs-toggle="dropdown">
+            <i class="bi bi-activity me-1"></i> Predict
+          </a>
+          <ul class="dropdown-menu dropdown-menu-dark border-0"
+              style="background:#111827;border:1px solid #1f2937!important;border-radius:12px;">
+            <li>
+              <a class="dropdown-item py-2" href="{% url 'predict_diabetes' %}">
+                🩸 &nbsp;Diabetes
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item py-2" href="{% url 'predict_heart' %}">
+                ❤️ &nbsp;Heart Disease
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item py-2" href="{% url 'predict_kidney' %}">
+                🫘 &nbsp;Kidney Disease
+              </a>
+            </li>
+          </ul>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link-mp {% if request.resolver_match.url_name == 'history' %}active{% endif %}"
+             href="{% url 'history' %}">
+            <i class="bi bi-clock-history me-1"></i> History
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Main content ── -->
+<main class="position-relative" style="z-index:1;">
+  {% if messages %}
+    <div class="container pt-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0"
+             style="background:rgba(99,102,241,0.1);border-left:3px solid var(--mp-accent)!important;">
+          {{ message }}
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── Footer ── -->
+<footer class="mp-footer">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-2">
+      <div class="brand-icon" style="width:28px;height:28px;font-size:14px;">🧬</div>
+      <span class="text-muted">MediPredict AI &copy; 2025</span>
+    </div>
+    <div class="d-flex gap-3">
+      <a href="{% url 'predict_diabetes' %}" class="text-muted text-decoration-none small">Diabetes</a>
+      <a href="{% url 'predict_heart' %}" class="text-muted text-decoration-none small">Heart</a>
+      <a href="{% url 'predict_kidney' %}" class="text-muted text-decoration-none small">Kidney</a>
+      <a href="{% url 'history' %}" class="text-muted text-decoration-none small">History</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/medipredict.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

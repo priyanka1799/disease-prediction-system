@@ -1,0 +1,37 @@
+/*
+  medipredict.css — Extra custom styles
+  Loaded via {% static 'css/medipredict.css' %} in base.html (optional override file)
+*/
+
+/* Print styles for result page */
+@media print {
+  .navbar-medipredict,
+  .btn-mp-primary,
+  .btn-mp-ghost,
+  footer { display: none !important; }
+
+  body { background: white !important; color: black !important; }
+  .mp-card { border: 1px solid #ccc !important; background: white !important; }
+}
+
+/* Responsive table adjustments */
+@media (max-width: 576px) {
+  .mp-table th, .mp-table td { padding: 0.6rem 0.5rem; font-size: 0.8rem; }
+  .input-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Chart image zoom on hover */
+.chart-container img:hover {
+  cursor: zoom-in;
+}
+
+/* Active nav item indicator */
+.nav-link-mp.active::after {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: var(--mp-accent);
+  margin: 2px auto 0;
+  border-radius: 2px;
+}

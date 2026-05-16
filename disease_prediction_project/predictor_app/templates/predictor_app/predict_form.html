@@ -1,0 +1,93 @@
+{% extends "predictor_app/base.html" %}
+
+{% block title %}Predict {{ disease_name }} — MediPredict AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb" style="background:none;">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-muted text-decoration-none">Dashboard</a></li>
+      <li class="breadcrumb-item active text-white">{{ disease_name }} Prediction</li>
+    </ol>
+  </nav>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-9 col-xl-8">
+
+      <!-- Header -->
+      <div class="d-flex align-items-center gap-3 mb-4 anim-fade-up">
+        <div class="disease-icon-wrap" style="--dc-color:{{ disease_color }};">{{ disease_icon }}</div>
+        <div>
+          <div class="section-eyebrow">AI Prediction</div>
+          <h2 class="fw-bold mb-0">{{ disease_name }} Analysis</h2>
+        </div>
+      </div>
+
+      <!-- Info banner -->
+      <div class="mp-card p-3 mb-4 d-flex align-items-center gap-3 anim-fade-up anim-delay-1"
+           style="border-left: 3px solid {{ disease_color }};">
+        <i class="bi bi-info-circle fs-5" style="color:{{ disease_color }};"></i>
+        <p class="mb-0 small text-muted">
+          Fill in all fields accurately for the best prediction. Values are used only for analysis and saved to your history.
+        </p>
+      </div>
+
+      <!-- Form -->
+      <form method="post" class="anim-fade-up anim-delay-2" id="predictForm">
+        {% csrf_token %}
+
+        <!-- Patient name (full width) -->
+        <div class="mp-card p-4 mb-4">
+          <div class="section-eyebrow mb-3">Patient Information</div>
+          <div class="mb-0">
+            <label class="form-label">{{ form.patient_name.label }}</label>
+            {{ form.patient_name }}
+            {% if form.patient_name.errors %}
+              <div class="text-danger small mt-1">{{ form.patient_name.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Clinical Parameters -->
+        <div class="mp-card p-4 mb-4">
+          <div class="section-eyebrow mb-3">Clinical Parameters</div>
+          <div class="row g-3">
+            {% for field in form %}
+              {% if field.name != 'patient_name' %}
+              <div class="col-sm-6">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                  <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                {% endif %}
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="d-flex gap-3 justify-content-end">
+          <a href="{% url 'home' %}" class="btn-mp-ghost btn">Cancel</a>
+          <button type="submit" class="btn-mp-primary btn" id="submitBtn">
+            <i class="bi bi-cpu me-2"></i>Run Prediction
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('predictForm').addEventListener('submit', function() {
+  const btn = document.getElementById('submitBtn');
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analysing...';
+  btn.disabled = true;
+});
+</script>
+{% endblock %}

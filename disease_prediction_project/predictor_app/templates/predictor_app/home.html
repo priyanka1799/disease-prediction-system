@@ -1,0 +1,179 @@
+{% extends "predictor_app/base.html" %}
+
+{% block title %}MediPredict AI — Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- ── Hero ── -->
+  <div class="text-center mb-5 anim-fade-up">
+    <div class="section-eyebrow">AI-Powered Medical Analysis</div>
+    <h1 class="display-4 fw-bold mb-3">
+      Disease Prediction <span style="background:linear-gradient(90deg,#6366f1,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">System</span>
+    </h1>
+    <p class="text-muted fs-5 mb-4" style="max-width:560px;margin:0 auto;">
+      Get instant AI predictions for Diabetes, Heart Disease, and Kidney Disease.
+      Understand your current stage and severity with detailed analysis.
+    </p>
+    <div class="d-flex gap-2 justify-content-center align-items-center">
+      <span class="pulse-dot"></span>
+      <span class="text-muted small">ML models trained &amp; ready</span>
+    </div>
+  </div>
+
+  <!-- ── Stats row ── -->
+  <div class="row g-3 mb-5 anim-fade-up anim-delay-1">
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center">
+        <div class="stat-value text-white">{{ total_predictions }}</div>
+        <div class="stat-label">Total Predictions</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center">
+        <div class="stat-value" style="color:#f59e0b;">{{ diabetes_count }}</div>
+        <div class="stat-label">🩸 Diabetes</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center">
+        <div class="stat-value" style="color:#ef4444;">{{ heart_count }}</div>
+        <div class="stat-label">❤️ Heart</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center">
+        <div class="stat-value" style="color:#6366f1;">{{ kidney_count }}</div>
+        <div class="stat-label">🫘 Kidney</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Disease Cards ── -->
+  <div class="section-eyebrow mb-3 anim-fade-up anim-delay-2">Select a Disease to Predict</div>
+  <div class="row g-4 mb-5 anim-fade-up anim-delay-2">
+
+    <!-- Diabetes -->
+    <div class="col-md-4">
+      <a href="{% url 'predict_diabetes' %}" class="disease-card" style="--dc-color:#f59e0b;">
+        <div class="disease-icon-wrap" style="--dc-color:#f59e0b;">🩸</div>
+        <h3 class="fw-bold mb-2" style="font-size:1.3rem;">Diabetes</h3>
+        <p class="text-muted small mb-3">
+          Predict diabetes risk and stage using glucose levels, BMI, insulin, blood pressure and other clinical markers.
+        </p>
+        <div class="d-flex gap-2 flex-wrap">
+          <span class="badge rounded-pill" style="background:#f59e0b22;color:#f59e0b;border:1px solid #f59e0b44;font-size:0.72rem;">Glucose</span>
+          <span class="badge rounded-pill" style="background:#f59e0b22;color:#f59e0b;border:1px solid #f59e0b44;font-size:0.72rem;">BMI</span>
+          <span class="badge rounded-pill" style="background:#f59e0b22;color:#f59e0b;border:1px solid #f59e0b44;font-size:0.72rem;">Insulin</span>
+          <span class="badge rounded-pill" style="background:#f59e0b22;color:#f59e0b;border:1px solid #f59e0b44;font-size:0.72rem;">+5 more</span>
+        </div>
+        <div class="d-flex align-items-center gap-2 mt-3">
+          <span class="text-muted small">8 parameters</span>
+          <span class="ms-auto" style="color:#f59e0b;">Start →</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Heart -->
+    <div class="col-md-4">
+      <a href="{% url 'predict_heart' %}" class="disease-card" style="--dc-color:#ef4444;">
+        <div class="disease-icon-wrap" style="--dc-color:#ef4444;">❤️</div>
+        <h3 class="fw-bold mb-2" style="font-size:1.3rem;">Heart Disease</h3>
+        <p class="text-muted small mb-3">
+          Assess cardiac risk using cholesterol, ECG results, ST depression, max heart rate and chest pain type.
+        </p>
+        <div class="d-flex gap-2 flex-wrap">
+          <span class="badge rounded-pill" style="background:#ef444422;color:#ef4444;border:1px solid #ef444444;font-size:0.72rem;">Cholesterol</span>
+          <span class="badge rounded-pill" style="background:#ef444422;color:#ef4444;border:1px solid #ef444444;font-size:0.72rem;">ECG</span>
+          <span class="badge rounded-pill" style="background:#ef444422;color:#ef4444;border:1px solid #ef444444;font-size:0.72rem;">ST Slope</span>
+          <span class="badge rounded-pill" style="background:#ef444422;color:#ef4444;border:1px solid #ef444444;font-size:0.72rem;">+8 more</span>
+        </div>
+        <div class="d-flex align-items-center gap-2 mt-3">
+          <span class="text-muted small">11 parameters</span>
+          <span class="ms-auto" style="color:#ef4444;">Start →</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Kidney -->
+    <div class="col-md-4">
+      <a href="{% url 'predict_kidney' %}" class="disease-card" style="--dc-color:#6366f1;">
+        <div class="disease-icon-wrap" style="--dc-color:#6366f1;">🫘</div>
+        <h3 class="fw-bold mb-2" style="font-size:1.3rem;">Kidney Disease</h3>
+        <p class="text-muted small mb-3">
+          Detect Chronic Kidney Disease through serum creatinine, albumin, haemoglobin, blood urea and more.
+        </p>
+        <div class="d-flex gap-2 flex-wrap">
+          <span class="badge rounded-pill" style="background:#6366f122;color:#6366f1;border:1px solid #6366f144;font-size:0.72rem;">Creatinine</span>
+          <span class="badge rounded-pill" style="background:#6366f122;color:#6366f1;border:1px solid #6366f144;font-size:0.72rem;">Albumin</span>
+          <span class="badge rounded-pill" style="background:#6366f122;color:#6366f1;border:1px solid #6366f144;font-size:0.72rem;">Hemoglobin</span>
+          <span class="badge rounded-pill" style="background:#6366f122;color:#6366f1;border:1px solid #6366f144;font-size:0.72rem;">+13 more</span>
+        </div>
+        <div class="d-flex align-items-center gap-2 mt-3">
+          <span class="text-muted small">16 parameters</span>
+          <span class="ms-auto" style="color:#6366f1;">Start →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ── Recent predictions ── -->
+  {% if recent_predictions %}
+  <div class="anim-fade-up anim-delay-3">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div>
+        <div class="section-eyebrow">Patient Records</div>
+        <h5 class="fw-bold mb-0">Recent Predictions</h5>
+      </div>
+      <a href="{% url 'history' %}" class="btn-mp-ghost btn">View All</a>
+    </div>
+
+    <div class="mp-card overflow-hidden">
+      <div class="table-responsive">
+        <table class="table mp-table mb-0">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Disease</th>
+              <th>Stage</th>
+              <th>Severity</th>
+              <th>Result</th>
+              <th>Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in recent_predictions %}
+            <tr>
+              <td class="fw-semibold">{{ p.patient_name }}</td>
+              <td>
+                {% if p.disease_type == 'diabetes' %}🩸
+                {% elif p.disease_type == 'heart' %}❤️
+                {% else %}🫘{% endif %}
+                {{ p.get_disease_type_display }}
+              </td>
+              <td>
+                <span class="badge rounded-pill bg-secondary">{{ p.predicted_stage }}</span>
+              </td>
+              <td>
+                <span class="severity-badge severity-{{ p.severity|lower }}">
+                  <i class="bi bi-circle-fill" style="font-size:7px;"></i>
+                  {{ p.severity }}
+                </span>
+              </td>
+              <td class="text-muted small">{{ p.result_label }}</td>
+              <td class="text-muted small">{{ p.created_at|date:"d M Y" }}</td>
+              <td>
+                <a href="{% url 'prediction_result' p.pk %}" class="btn btn-sm btn-mp-ghost">View</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
